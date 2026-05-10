@@ -1,0 +1,94 @@
+{% extends "base.html" %}
+{% block title %}Admin Panel — DataComp{% endblock %}
+
+{% block content %}
+<div class="container my-5">
+    <h2 class="mb-4">⚙️ Admin Panel</h2>
+
+    <a href="/admin/create" class="btn btn-success mb-4">+ Create New Competition</a>
+
+    <div class="card">
+        <div class="card-header fw-bold">All Competitions</div>
+        <div class="card-body p-0">
+            {% if competitions %}
+            <table class="table table-hover mb-0">
+                <thead class="table-dark">
+                    <tr>
+                        <th>ID</th>
+                        <th>Title</th>
+                        <th>Metric</th>
+                        <th>End Date</th>
+                        <th>Max Subs/Day</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for comp in competitions %}
+                    <tr>
+                        <td>{{ comp['id'] }}</td>
+                        <td><a href="/competition/{{ comp['id'] }}">{{ comp['title'] }}</a></td>
+                        <td>{{ comp['metric'].upper() }}</td>
+                        <td>{{ comp['end_date'] or '—' }}</td>
+                        <td>{{ comp['max_submissions_per_day'] }}</td>
+                        <td>
+                            {% if comp['is_active'] %}
+                                <span class="badge bg-success">Active</span>
+                            {% else %}
+                                <span class="badge bg-secondary">Closed</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <!-- Toggle active/closed -->
+                            <a href="/admin/toggle/{{ comp['id'] }}"
+                               class="btn btn-sm btn-outline-secondary"
+                               onclick="return confirm('Toggle competition status?')">
+                                {% if comp['is_active'] %}Close{% else %}Open{% endif %}
+                            </a>
+
+                            <!-- Upload a new ground truth file -->
+                            <button class="btn btn-sm btn-outline-primary"
+                                    data-bs-toggle="modal"
+                                    data-bs-target="#gtModal{{ comp['id'] }}">
+                                Upload Truth
+                            </button>
+
+                            <!-- Bootstrap modal for ground truth upload -->
+                            <div class="modal fade" id="gtModal{{ comp['id'] }}" tabindex="-1">
+                                <div class="modal-dialog">
+                                    <div class="modal-content">
+                                        <div class="modal-header">
+                                            <h5 class="modal-title">Upload Ground Truth — {{ comp['title'] }}</h5>
+                                            <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                                        </div>
+                                        <form method="POST"
+                                              action="/admin/upload_ground_truth/{{ comp['id'] }}"
+                                              enctype="multipart/form-data">
+                                            <div class="modal-body">
+                                                <p class="text-muted small">
+                                                    Upload a CSV with columns <code>id</code> and <code>target</code>.
+                                                    This will replace any existing ground truth file.
+                                                </p>
+                                                <input type="file" name="ground_truth"
+                                                       class="form-control" accept=".csv" required>
+                                            </div>
+                                            <div class="modal-footer">
+                                                <button type="submit" class="btn btn-primary">Upload</button>
+                                            </div>
+                                        </form>
+                                    </div>
+                                </div>
+                            </div>
+
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            {% else %}
+                <div class="text-center py-4 text-muted">No competitions yet.</div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

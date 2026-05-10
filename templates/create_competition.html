@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% block title %}Create Competition — DataComp{% endblock %}
+
+{% block content %}
+<div class="container my-5">
+    <div class="row justify-content-center">
+        <div class="col-md-7">
+            <h3 class="mb-4">Create New Competition</h3>
+            <div class="card p-4">
+                <form method="POST" action="/admin/create" enctype="multipart/form-data">
+
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Competition Title</label>
+                        <input type="text" name="title" class="form-control"
+                               placeholder="e.g. Sales Forecasting Challenge" required>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Description</label>
+                        <textarea name="description" class="form-control" rows="4"
+                                  placeholder="Describe the problem, dataset, and goal..."></textarea>
+                    </div>
+
+                    <div class="row mb-3">
+                        <div class="col">
+                            <label class="form-label fw-bold">Start Date</label>
+                            <input type="date" name="start_date" class="form-control">
+                        </div>
+                        <div class="col">
+                            <label class="form-label fw-bold">End Date</label>
+                            <input type="date" name="end_date" class="form-control">
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Evaluation Metric</label>
+                        <select name="metric" class="form-select" required>
+                            {% for key, info in metrics.items() %}
+                                <option value="{{ key }}">
+                                    {{ info['label'] }}
+                                    ({% if info['higher_is_better'] %}higher is better{% else %}lower is better{% endif %})
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Max Submissions Per Day</label>
+                        <input type="number" name="max_submissions_per_day"
+                               class="form-control" value="3" min="1" max="100" required>
+                        <div class="form-text">How many times each participant can submit per day.</div>
+                    </div>
+
+                    <div class="mb-4">
+                        <label class="form-label fw-bold">Ground Truth CSV (optional now, upload later)</label>
+                        <input type="file" name="ground_truth" class="form-control" accept=".csv">
+                        <div class="form-text">
+                            CSV must have columns <code>id</code> and <code>target</code>.
+                            You can also upload this later from the Admin Panel.
+                        </div>
+                    </div>
+
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-success">Create Competition</button>
+                        <a href="/admin" class="btn btn-outline-secondary">Cancel</a>
+                    </div>
+
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,160 @@
+{% extends "base.html" %}
+{% block title %}{{ comp['title'] }} — DataComp{% endblock %}
+
+{% block content %}
+<div class="container my-5">
+
+    <!-- Competition header -->
+    <div class="d-flex justify-content-between align-items-start mb-2">
+        <h2>{{ comp['title'] }}</h2>
+        {% if comp['is_active'] %}
+            <span class="badge badge-active text-white fs-6">Active</span>
+        {% else %}
+            <span class="badge badge-inactive text-white fs-6">Closed</span>
+        {% endif %}
+    </div>
+
+    <!-- Meta info row -->
+    <div class="text-muted mb-3 small">
+        📊 Metric: <strong>{{ comp['metric'].upper() }}</strong>
+        &nbsp;|&nbsp;
+        📅 {{ comp['start_date'] or '?' }} → {{ comp['end_date'] or 'Open-ended' }}
+        &nbsp;|&nbsp;
+        🔢 Max {{ comp['max_submissions_per_day'] }} submissions/day
+        {% if metrics[comp['metric']]['higher_is_better'] %}
+            &nbsp;|&nbsp; ↑ Higher score is better
+        {% else %}
+            &nbsp;|&nbsp; ↓ Lower score is better
+        {% endif %}
+    </div>
+
+    <p class="mb-4">{{ comp['description'] }}</p>
+
+    <div class="row g-4">
+
+        <!-- LEFT: Leaderboard -->
+        <div class="col-lg-7">
+            <div class="card">
+                <div class="card-header fw-bold">🏆 Leaderboard</div>
+                <div class="card-body p-0">
+                    {% if leaderboard %}
+                    <table class="table table-hover mb-0">
+                        <thead class="table-dark">
+                            <tr>
+                                <th>#</th>
+                                <th>Participant</th>
+                                <th>Best Score</th>
+                                <th>Submissions</th>
+                                <th>Last Submitted</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for row in leaderboard %}
+                            <tr class="{% if loop.index == 1 %}rank-1{% elif loop.index == 2 %}rank-2{% elif loop.index == 3 %}rank-3{% endif %}">
+                                <td><strong>{{ loop.index }}</strong></td>
+                                <td>
+                                    {% if loop.index == 1 %}🥇{% elif loop.index == 2 %}🥈{% elif loop.index == 3 %}🥉{% endif %}
+                                    {{ row['username'] }}
+                                    {% if row['username'] == session.get('username') %}
+                                        <span class="badge bg-primary ms-1">You</span>
+                                    {% endif %}
+                                </td>
+                                <td><strong>{{ "%.4f"|format(row['best_score']) }}</strong></td>
+                                <td>{{ row['total_submissions'] }}</td>
+                                <td class="text-muted small">{{ row['last_submission'][:10] }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                    {% else %}
+                        <div class="text-center py-4 text-muted">
+                            No submissions yet. Be the first!
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- RIGHT: Submit + history -->
+        <div class="col-lg-5">
+
+            <!-- Submit form -->
+            {% if session.get('username') %}
+            <div class="card mb-4">
+                <div class="card-header fw-bold">📤 Submit Predictions</div>
+                <div class="card-body">
+                    {% set remaining = comp['max_submissions_per_day'] - submissions_today %}
+
+                    {% if not comp['is_active'] %}
+                        <div class="alert alert-warning mb-0">This competition is closed.</div>
+
+                    {% elif remaining <= 0 %}
+                        <div class="alert alert-danger mb-0">
+                            Daily limit reached ({{ comp['max_submissions_per_day'] }}/day).
+                            Come back tomorrow!
+                        </div>
+
+                    {% else %}
+                        <p class="text-muted small mb-3">
+                            Submissions remaining today:
+                            <strong>{{ remaining }} / {{ comp['max_submissions_per_day'] }}</strong>
+                        </p>
+                        <p class="text-muted small mb-3">
+                            Upload a CSV with columns <code>id</code> and <code>target</code>.
+                        </p>
+                        <form method="POST" action="/competition/{{ comp['id'] }}/submit"
+                              enctype="multipart/form-data">
+                            <div class="mb-3">
+                                <input type="file" name="file" class="form-control" accept=".csv" required>
+                            </div>
+                            <button type="submit" class="btn btn-success w-100">
+                                Submit ({{ remaining }} left today)
+                            </button>
+                        </form>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- User's past submissions -->
+            <div class="card">
+                <div class="card-header fw-bold">📋 Your Submission History</div>
+                <div class="card-body p-0">
+                    {% if user_submissions %}
+                    <table class="table table-sm mb-0">
+                        <thead class="table-light">
+                            <tr><th>#</th><th>Score</th><th>Date</th></tr>
+                        </thead>
+                        <tbody>
+                            {% for s in user_submissions %}
+                            <tr>
+                                <td>{{ loop.index }}</td>
+                                <td><strong>{{ "%.4f"|format(s['score']) if s['score'] is not none else "—" }}</strong></td>
+                                <td class="text-muted small">{{ s['submitted_at'][:16] }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                    {% else %}
+                        <div class="text-center py-3 text-muted small">
+                            You haven't submitted yet.
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            {% else %}
+                <div class="card">
+                    <div class="card-body text-center">
+                        <p class="mb-2">Want to compete?</p>
+                        <a href="/login" class="btn btn-primary">Log In</a>
+                        <a href="/register" class="btn btn-outline-primary ms-2">Register</a>
+                    </div>
+                </div>
+            {% endif %}
+
+        </div>
+    </div>
+
+    <a href="/" class="btn btn-link mt-4 ps-0">← Back to all competitions</a>
+</div>
+{% endblock %}

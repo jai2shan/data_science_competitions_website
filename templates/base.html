@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}DataComp{% endblock %}</title>
+    <!-- Bootstrap 5 CSS — loaded from CDN, no installation needed -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body       { background-color: #f8f9fa; }
+        .navbar    { background-color: #1a1a2e !important; }
+        .navbar-brand, .nav-link { color: #e0e0e0 !important; }
+        .nav-link:hover { color: #ffffff !important; }
+        .hero      { background: linear-gradient(135deg, #1a1a2e, #16213e); color: white; padding: 60px 0; }
+        .card      { border: none; box-shadow: 0 2px 8px rgba(0,0,0,0.08); }
+        .badge-active   { background-color: #28a745; }
+        .badge-inactive { background-color: #6c757d; }
+        .rank-1 { background-color: #ffd700; font-weight: bold; }
+        .rank-2 { background-color: #c0c0c0; }
+        .rank-3 { background-color: #cd7f32; }
+    </style>
+</head>
+<body>
+
+<!-- Navigation bar -->
+<nav class="navbar navbar-expand-lg">
+    <div class="container">
+        <a class="navbar-brand fw-bold" href="/">🏆 DataComp</a>
+
+        <div class="navbar-nav ms-auto">
+            <a class="nav-link" href="/">Competitions</a>
+
+            {% if session.get('is_admin') %}
+                <a class="nav-link" href="/admin">Admin Panel</a>
+            {% endif %}
+
+            {% if session.get('username') %}
+                <span class="nav-link text-secondary">👤 {{ session['username'] }}</span>
+                <a class="nav-link" href="/logout">Logout</a>
+            {% else %}
+                <a class="nav-link" href="/login">Login</a>
+                <a class="nav-link" href="/register">Register</a>
+            {% endif %}
+        </div>
+    </div>
+</nav>
+
+<!-- Flash messages (success/error notifications) -->
+<div class="container mt-3">
+    {% for category, message in get_flashed_messages(with_categories=true) %}
+        <div class="alert alert-{{ category }} alert-dismissible fade show" role="alert">
+            {{ message }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    {% endfor %}
+</div>
+
+<!-- Page content -->
+<main>
+    {% block content %}{% endblock %}
+</main>
+
+<footer class="text-center text-muted py-4 mt-5">
+    <small>DataComp — Internal Data Science Competition Platform</small>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

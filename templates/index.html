@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% block title %}DataComp — Competitions{% endblock %}
+
+{% block content %}
+
+<!-- Hero banner -->
+<div class="hero text-center">
+    <div class="container">
+        <h1 class="display-5 fw-bold">Data Science Competitions</h1>
+        <p class="lead">Submit your predictions, climb the leaderboard, win glory.</p>
+        {% if not session.get('username') %}
+            <a href="/register" class="btn btn-light btn-lg me-2">Get Started</a>
+            <a href="/login"    class="btn btn-outline-light btn-lg">Log In</a>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Competition cards -->
+<div class="container my-5">
+    <h3 class="mb-4">All Competitions</h3>
+
+    {% if competitions %}
+        <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4">
+            {% for comp in competitions %}
+            <div class="col">
+                <div class="card h-100">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-start mb-2">
+                            <h5 class="card-title mb-0">{{ comp['title'] }}</h5>
+                            {% if comp['is_active'] %}
+                                <span class="badge badge-active text-white">Active</span>
+                            {% else %}
+                                <span class="badge badge-inactive text-white">Closed</span>
+                            {% endif %}
+                        </div>
+
+                        <p class="card-text text-muted small">
+                            {{ comp['description'][:120] }}{% if comp['description']|length > 120 %}…{% endif %}
+                        </p>
+
+                        <ul class="list-unstyled small text-muted mb-3">
+                            <li>📊 Metric: <strong>{{ comp['metric'].upper() }}</strong></li>
+                            <li>📅 Ends: <strong>{{ comp['end_date'] or 'Open-ended' }}</strong></li>
+                            <li>🔢 Max submissions/day: <strong>{{ comp['max_submissions_per_day'] }}</strong></li>
+                        </ul>
+
+                        <a href="/competition/{{ comp['id'] }}" class="btn btn-primary btn-sm">
+                            View Competition →
+                        </a>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+
+    {% else %}
+        <div class="text-center py-5 text-muted">
+            <h4>No competitions yet.</h4>
+            {% if session.get('is_admin') %}
+                <a href="/admin/create" class="btn btn-primary mt-2">Create the first one</a>
+            {% endif %}
+        </div>
+    {% endif %}
+</div>
+
+{% endblock %}
