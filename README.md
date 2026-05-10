@@ -26,7 +26,7 @@ data-competition-platform/
 ├── database.py         ← All SQL queries (read/write to platform.db)
 ├── evaluate.py         ← Scoring logic (accuracy, RMSE, log loss)
 ├── init_admin.py       ← Run once to create your admin account
-├── requirements.txt    ← Python packages needed
+├── pyproject.toml     ← Python packages needed
 │
 ├── templates/          ← HTML pages
 │   ├── base.html           ← Shared layout (navbar, footer)
@@ -55,7 +55,7 @@ data-competition-platform/
 
 ```bash
 cd data-competition-platform
-pip install -r requirements.txt
+uv sync
 ```
 
 ### Step 2 — Create your admin account
